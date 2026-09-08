@@ -1,18 +1,781 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>功夫 Yie Ar Kung-Fu (1985 Tribute)</title>
-    <meta name="description" content="致敬 1985 年 Konami 經典格鬥始祖《功夫》（Yie Ar Kung-Fu）的街機動作遊戲，重現上中下三段判定、經典對手與 8-bit 打擊音效。" />
-    <meta property="og:title" content="功夫 Yie Ar Kung-Fu (1985 Tribute)" />
-    <meta property="og:description" content="致敬 1985 年 Konami 經典格鬥始祖《功夫》（Yie Ar Kung-Fu）的街機動作遊戲，重現上中下三段判定、經典對手與 8-bit 打擊音效。" />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>功夫 Yie Ar Kung-Fu (1985 Tribute)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: #0c0a09;
+    color: #fff;
+    font-family: 'Courier New', monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding: 10px;
+  }
+  #wrapper {
+    position: relative;
+    border: 4px solid #854d0e;
+    box-shadow: 0 0 35px rgba(234, 88, 12, 0.4);
+    background: #000;
+    max-width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  canvas { display: block; image-rendering: pixelated; max-width: 100%; height: auto; }
+  .instructions {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #ddd;
+    text-align: center;
+    line-height: 1.6;
+    background: rgba(28, 25, 23, 0.9);
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid #44403c;
+    max-width: 640px;
+  }
+  .key {
+    display: inline-block;
+    background: #292524;
+    border: 1px solid #78716c;
+    color: #fde047;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 12px;
+  }
+  .audio-tip {
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: #f59e0b;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
 
+<div class="audio-tip">🔊 點擊畫面任意處即可啟動 8-BIT 復古打擊音效</div>
+
+<div id="wrapper">
+  <canvas id="gameCanvas" width="640" height="400"></canvas>
+</div>
+
+<div class="instructions">
+  <div><b>【道場操作說明】</b></div>
+  移動：<span class="key">A</span> / <span class="key">D</span> 或 <span class="key">←</span> / <span class="key">→</span>　|　
+  跳躍：<span class="key">W</span> 或 <span class="key">↑</span>　|　
+  蹲下：<span class="key">S</span> 或 <span class="key">↓</span><br>
+  攻擊：<span class="key">J</span> 拳法（上/中/下段）　|　<span class="key">K</span> 踢腿（飛踢/側踢/掃堂腿）<br>
+  <span style="color:#fbbf24;">★ 招式組合：跳躍中攻擊 = 上段飛擊 | 站立攻擊 = 中段突刺 | 蹲下攻擊 = 下段掃腿破防！</span><br>
+  <span style="color:#4ade80;">★ 絕技致敬：對手的火球或折扇飛來時，抓準時機出拳腳可直接擊毀 (+200分)！</span>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audio = null;
+
+function initAudio() {
+  if (!audio) audio = new AudioCtx();
+  if (audio.state === 'suspended') audio.resume();
+}
+
+function playSound(type) {
+  initAudio();
+  if (!audio || audio.state === 'suspended') return;
+  const now = audio.currentTime;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  if (type === 'hit') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(200, now);
+    osc.frequency.exponentialRampToValueAtTime(35, now + 0.14);
+    gain.gain.setValueAtTime(0.5, now);
+    gain.gain.linearRampToValueAtTime(0.01, now + 0.14);
+    osc.start(now); osc.stop(now + 0.14);
+  } else if (type === 'punch') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(360, now);
+    osc.frequency.linearRampToValueAtTime(90, now + 0.08);
+    gain.gain.setValueAtTime(0.4, now);
+    gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+    osc.start(now); osc.stop(now + 0.08);
+  } else if (type === 'fire') {
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(150, now);
+    osc.frequency.linearRampToValueAtTime(680, now + 0.18);
+    gain.gain.setValueAtTime(0.35, now);
+    gain.gain.linearRampToValueAtTime(0.01, now + 0.18);
+    osc.start(now); osc.stop(now + 0.18);
+  } else if (type === 'win') {
+    const notes = [261, 329, 392, 523, 659];
+    notes.forEach((f, idx) => {
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.connect(g); g.connect(audio.destination);
+      o.type = 'square';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.3, now + idx * 0.09);
+      g.gain.linearRampToValueAtTime(0.01, now + (idx + 1) * 0.09);
+      o.start(now + idx * 0.09);
+      o.stop(now + (idx + 1) * 0.09);
+    });
+  }
+}
+
+const keys = {};
+window.addEventListener('keydown', (e) => {
+  initAudio();
+  keys[e.code] = true;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+});
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+window.addEventListener('click', initAudio);
+window.addEventListener('touchstart', initAudio);
+
+const BOSS_DATA = [
+  { name: "WANG (王)", title: "STAGE 1 - 火之拳師", color: "#ea580c", skin: "#fed7aa", hp: 100, special: "fireball", desc: "小心烈焰！跳躍或蹲下避開火球。" },
+  { name: "LANG (藍)", title: "STAGE 2 - 飛天神扇娘", color: "#db2777", skin: "#ffe4e6", hp: 120, special: "fan", desc: "會投擲摺扇並在空中高速飛躍突襲。" },
+  { name: "CHEN (陳)", title: "STAGE 3 - 鎖鏈巨漢", color: "#16a34a", skin: "#fde047", hp: 150, special: "chain", desc: "手持重型流星鏈錘，攻擊距離極遠！" }
+];
+
+let currentStage = 0;
+let gameState = 'INTRO';
+let stateTimer = 0;
+let score = 0;
+
+class Fighter {
+  constructor(isPlayer) {
+    this.isPlayer = isPlayer;
+    this.reset();
+  }
+  reset() {
+    this.width = 44;
+    this.height = 80;
+    this.groundY = 320;
+    this.x = this.isPlayer ? 140 : 480;
+    this.y = this.groundY - this.height;
+    this.vx = 0;
+    this.vy = 0;
+    this.facing = this.isPlayer ? 1 : -1;
+    this.isGrounded = true;
+    this.isCrouching = false;
+    this.hp = 100;
+    this.maxHp = 100;
+    this.action = 'idle';
+    this.attackTimer = 0;
+    this.attackBox = null;
+    this.hitStun = 0;
+    this.hasHitThisAttack = false;
+    this.aiTimer = 0;
+    this.chainExtend = 0;
+  }
+  getHurtBox() {
+    let h = this.height;
+    let y = this.y;
+    if (this.isCrouching) {
+      h = 45;
+      y = this.groundY - h;
+    }
+    return { x: this.x - this.width/2, y: y, w: this.width, h: h };
+  }
+  startAttack(type, level) {
+    if (this.attackTimer > 0 || this.hitStun > 0) return;
+    this.action = type;
+    this.attackTimer = 16;
+    this.hasHitThisAttack = false;
+    this.attackLevel = level;
+    playSound('punch');
+  }
+  takeDamage(amount) {
+    this.hp -= amount;
+    this.hitStun = 14;
+    this.attackTimer = 0;
+    this.attackBox = null;
+    this.action = 'hit';
+    this.vx = -this.facing * 4.5;
+    playSound('hit');
+    if (this.hp <= 0) this.hp = 0;
+  }
+}
+
+const player = new Fighter(true);
+const boss = new Fighter(false);
+let projectiles = [];
+
+function loadStage(stageIdx) {
+  currentStage = stageIdx;
+  const bData = BOSS_DATA[currentStage];
+  player.reset();
+  boss.reset();
+  boss.hp = bData.hp;
+  boss.maxHp = bData.hp;
+  projectiles = [];
+  gameState = 'INTRO';
+  stateTimer = 100;
+}
+
+function updatePlayer() {
+  if (player.hitStun > 0) {
+    player.hitStun--;
+    player.x += player.vx;
+    player.vx *= 0.82;
+    return;
+  }
+
+  const left = keys['ArrowLeft'] || keys['KeyA'];
+  const right = keys['ArrowRight'] || keys['KeyD'];
+  const up = keys['ArrowUp'] || keys['KeyW'];
+  const down = keys['ArrowDown'] || keys['KeyS'];
+  const punch = keys['KeyJ'];
+  const kick = keys['KeyK'];
+
+  player.facing = player.x < boss.x ? 1 : -1;
+
+  if (!player.isGrounded) {
+    player.vy += 0.82;
+    player.y += player.vy;
+    player.x += player.vx;
+
+    if (player.y >= player.groundY - player.height) {
+      player.y = player.groundY - player.height;
+      player.vy = 0;
+      player.vx = 0;
+      player.isGrounded = true;
+      player.action = 'idle';
+    }
+  }
+
+  if (player.attackTimer > 0) {
+    player.attackTimer--;
+    if (player.attackTimer > 4 && player.attackTimer < 14) {
+      let bx = player.x + (player.facing === 1 ? 20 : -52);
+      let by = player.y + 25;
+      let bw = 38;
+      let bh = 20;
+
+      if (player.action === 'kick_air') {
+        by = player.y + 10;
+        bw = 48;
+      } else if (player.action === 'kick_low') {
+        by = player.groundY - 20;
+        bw = 50;
+        bh = 18;
+      } else if (player.action === 'punch_high') {
+        by = player.y - 6;
+      }
+      player.attackBox = { x: bx, y: by, w: bw, h: bh };
+    } else {
+      player.attackBox = null;
+    }
+    return;
+  }
+
+  if (player.isGrounded && down) {
+    player.isCrouching = true;
+    player.action = 'crouch';
+    player.vx = 0;
+  } else {
+    player.isCrouching = false;
+  }
+
+  if (player.isGrounded && up) {
+    player.isGrounded = false;
+    player.vy = -14.2;
+    player.action = 'jump';
+    if (left) player.vx = -4.5;
+    else if (right) player.vx = 4.5;
+    else player.vx = 0;
+    return;
+  }
+
+  if (punch) {
+    if (!player.isGrounded) player.startAttack('punch_high', 'high');
+    else if (player.isCrouching) player.startAttack('punch_low', 'low');
+    else player.startAttack('punch_mid', 'mid');
+    return;
+  }
+
+  if (kick) {
+    if (!player.isGrounded) player.startAttack('kick_air', 'high');
+    else if (player.isCrouching) player.startAttack('kick_low', 'low');
+    else player.startAttack('kick_mid', 'mid');
+    return;
+  }
+
+  if (player.isGrounded && !player.isCrouching) {
+    if (left) {
+      player.x -= 3.6;
+      player.action = 'walk';
+    } else if (right) {
+      player.x += 3.6;
+      player.action = 'walk';
+    } else {
+      player.action = 'idle';
+    }
+  }
+
+  player.x = Math.max(50, Math.min(590, player.x));
+}
+
+function updateBoss() {
+  const bData = BOSS_DATA[currentStage];
+  boss.facing = boss.x < player.x ? 1 : -1;
+
+  if (boss.hitStun > 0) {
+    boss.hitStun--;
+    boss.x += boss.vx;
+    boss.vx *= 0.82;
+    return;
+  }
+
+  if (!boss.isGrounded) {
+    boss.vy += 0.82;
+    boss.y += boss.vy;
+    boss.x += boss.vx;
+
+    if (boss.y >= boss.groundY - boss.height) {
+      boss.y = boss.groundY - boss.height;
+      boss.vy = 0;
+      boss.vx = 0;
+      boss.isGrounded = true;
+      boss.action = 'idle';
+    }
+  }
+
+  if (boss.attackTimer > 0) {
+    boss.attackTimer--;
+    if (boss.action === 'chain_thrust') {
+      boss.chainExtend = Math.sin((16 - boss.attackTimer) / 16 * Math.PI) * 125;
+      boss.attackBox = {
+        x: boss.facing === 1 ? boss.x : boss.x - boss.chainExtend,
+        y: boss.y + 35,
+        w: boss.chainExtend,
+        h: 20
+      };
+    } else if (boss.attackTimer > 4 && boss.attackTimer < 14) {
+      let bx = boss.x + (boss.facing === 1 ? 15 : -48);
+      boss.attackBox = { x: bx, y: boss.y + 25, w: 42, h: 25 };
+    } else {
+      boss.attackBox = null;
+    }
+    return;
+  }
+
+  boss.aiTimer++;
+  const dist = Math.abs(boss.x - player.x);
+
+  if (bData.special === "fireball") {
+    if (boss.aiTimer % 130 === 0) {
+      boss.startAttack('punch_mid', 'mid');
+      playSound('fire');
+      projectiles.push({
+        x: boss.x + boss.facing * 28,
+        y: boss.groundY - 45,
+        vx: boss.facing * 4.6,
+        type: 'fire',
+        radius: 12
+      });
+    } else if (dist > 90) {
+      boss.x += boss.facing * 1.6;
+      boss.action = 'walk';
+    } else {
+      if (Math.random() < 0.035) boss.startAttack('kick_mid', 'mid');
+    }
+  } else if (bData.special === "fan") {
+    if (boss.aiTimer % 140 === 0 && boss.isGrounded) {
+      boss.isGrounded = false;
+      boss.vy = -14.8;
+      boss.vx = boss.facing * 5.2;
+      boss.action = 'jump';
+    } else if (boss.aiTimer % 90 === 0) {
+      boss.startAttack('punch_high', 'high');
+      playSound('fire');
+      projectiles.push({
+        x: boss.x + boss.facing * 22,
+        y: boss.y + 20,
+        vx: boss.facing * 5.2,
+        type: 'fan',
+        radius: 11
+      });
+    } else if (boss.isGrounded) {
+      if (dist > 80) boss.x += boss.facing * 2.2;
+      boss.action = 'walk';
+      if (dist <= 80 && Math.random() < 0.04) boss.startAttack('kick_mid', 'mid');
+    }
+  } else if (bData.special === "chain") {
+    if (boss.aiTimer % 100 === 0 && dist < 190) {
+      boss.action = 'chain_thrust';
+      boss.attackTimer = 25;
+      playSound('punch');
+    } else if (dist > 135) {
+      boss.x += boss.facing * 1.85;
+      boss.action = 'walk';
+    } else if (dist < 70) {
+      boss.x -= boss.facing * 2.0;
+      boss.action = 'walk';
+    }
+  }
+
+  boss.x = Math.max(50, Math.min(590, boss.x));
+}
+
+function updateProjectiles() {
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    let p = projectiles[i];
+    p.x += p.vx;
+
+    let pBox = player.getHurtBox();
+    if (p.x > pBox.x && p.x < pBox.x + pBox.w && p.y > pBox.y && p.y < pBox.y + pBox.h) {
+      player.takeDamage(12);
+      projectiles.splice(i, 1);
+      continue;
+    }
+
+    if (player.attackBox) {
+      let ab = player.attackBox;
+      if (p.x > ab.x && p.x < ab.x + ab.w && p.y > ab.y && p.y < ab.y + ab.h) {
+        score += 200;
+        playSound('hit');
+        projectiles.splice(i, 1);
+        continue;
+      }
+    }
+
+    if (p.x < 0 || p.x > canvas.width) projectiles.splice(i, 1);
+  }
+}
+
+function checkHit(attacker, defender) {
+  if (!attacker.attackBox || attacker.hasHitThisAttack) return;
+  const ab = attacker.attackBox;
+  const db = defender.getHurtBox();
+
+  if (ab.x < db.x + db.w && ab.x + ab.w > db.x &&
+      ab.y < db.y + db.h && ab.y + ab.h > db.y) {
+    attacker.hasHitThisAttack = true;
+    let dmg = 10;
+    if (attacker.action.includes('kick')) dmg = 15;
+    if (attacker.action === 'kick_air') dmg = 18;
+
+    defender.takeDamage(dmg);
+
+    if (attacker.isPlayer) score += dmg * 20;
+  }
+}
+
+function drawDojo() {
+  ctx.fillStyle = "#26150c";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#3e1319";
+  ctx.fillRect(40, 36, 560, 160);
+  ctx.strokeStyle = "#c59b27";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(40, 36, 560, 160);
+
+  ctx.fillStyle = "#991b1b";
+  ctx.fillRect(260, 52, 120, 40);
+  ctx.strokeStyle = "#f59e0b";
+  ctx.strokeRect(260, 52, 120, 40);
+  ctx.fillStyle = "#fef08a";
+  ctx.font = "bold 24px 'Courier New'";
+  ctx.textAlign = "center";
+  ctx.fillText("功 夫", 320, 80);
+
+  ctx.fillStyle = "#7f1d1d";
+  ctx.fillRect(20, 15, 30, 305);
+  ctx.fillRect(590, 15, 30, 305);
+
+  ctx.fillStyle = "#dc2626";
+  ctx.beginPath();
+  ctx.ellipse(35, 95, 16, 22, 0, 0, Math.PI * 2);
+  ctx.ellipse(605, 95, 16, 22, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#854d0e";
+  ctx.fillRect(0, 320, canvas.width, 80);
+  ctx.fillStyle = "#5a3106";
+  for (let i = 0; i < canvas.width; i += 38) {
+    ctx.fillRect(i, 320, 2, 80);
+  }
+  ctx.fillStyle = "#eab308";
+  ctx.fillRect(0, 318, canvas.width, 4);
+}
+
+function drawFighter(f, color, skinColor) {
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  if (f.facing === -1) ctx.scale(-1, 1);
+
+  if (f.hitStun > 0 && Math.floor(f.hitStun / 2) % 2 === 0) {
+    ctx.filter = "brightness(2.5)";
+  }
+
+  const isCrouch = f.isCrouching;
+  const yOffset = isCrouch ? 30 : 0;
+
+  ctx.fillStyle = color;
+  if (isCrouch) ctx.fillRect(-17, 30, 34, 28);
+  else ctx.fillRect(-17, 20, 34, 38);
+
+  ctx.fillStyle = f.isPlayer ? "#dc2626" : "#ffffff";
+  ctx.fillRect(-18, isCrouch ? 42 : 40, 36, 6);
+
+  ctx.fillStyle = skinColor;
+  ctx.beginPath();
+  ctx.arc(0, 11 + yOffset * 0.4, 12, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(-9, -1 + yOffset * 0.4, 18, 6);
+  if (f.isPlayer) ctx.fillRect(-15, 3, 6, 16);
+
+  ctx.fillStyle = f.isPlayer ? "#1e3a8a" : "#1c1917";
+  if (isCrouch) {
+    ctx.fillRect(-22, 58, 20, 18);
+    ctx.fillRect(0, 62, 30, 14);
+  } else if (!f.isGrounded) {
+    ctx.fillRect(-14, 55, 16, 14);
+    ctx.fillRect(2, 50, 30, 14);
+  } else if (f.action === 'walk') {
+    const walkSwing = Math.sin(Date.now() / 80) * 10;
+    ctx.fillRect(-14 + walkSwing, 58, 12, 22);
+    ctx.fillRect(2 - walkSwing, 58, 12, 22);
+  } else {
+    ctx.fillRect(-15, 58, 13, 22);
+    ctx.fillRect(2, 58, 13, 22);
+  }
+
+  ctx.fillStyle = "#fff";
+  if (!isCrouch) {
+    ctx.fillRect(-15, 74, 13, 4);
+    ctx.fillRect(2, 74, 13, 4);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(-16, 78, 15, 4);
+    ctx.fillRect(2, 78, 15, 4);
+  }
+
+  ctx.fillStyle = skinColor;
+  if (f.action.startsWith('punch')) {
+    let armY = 28;
+    if (f.action === 'punch_high') armY = 12;
+    if (f.action === 'punch_low') armY = 48;
+    ctx.fillRect(8, armY, 26, 10);
+    ctx.fillStyle = "#ffe0bd";
+    ctx.fillRect(32, armY - 1, 11, 12);
+  } else if (f.action === 'kick_mid') {
+    ctx.fillStyle = "#1e3a8a";
+    ctx.fillRect(10, 42, 32, 14);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(40, 42, 12, 14);
+  } else if (f.action === 'kick_low') {
+    ctx.fillStyle = "#1e3a8a";
+    ctx.fillRect(10, 68, 36, 12);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(44, 68, 12, 12);
+  } else {
+    ctx.fillRect(10, 24 + yOffset, 12, 10);
+    ctx.fillRect(-6, 28 + yOffset, 10, 10);
+  }
+
+  if (!f.isPlayer) {
+    const bData = BOSS_DATA[currentStage];
+    if (bData.special === 'fan') {
+      ctx.fillStyle = "#ffd700";
+      ctx.beginPath();
+      ctx.arc(18, 22 + yOffset, 12, -0.4, 1.2);
+      ctx.fill();
+    } else if (bData.special === 'chain' && f.action === 'chain_thrust') {
+      ctx.strokeStyle = "#bbb";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(12, 38);
+      ctx.lineTo(f.chainExtend, 38);
+      ctx.stroke();
+      ctx.fillStyle = "#444";
+      ctx.beginPath();
+      ctx.arc(f.chainExtend, 38, 12, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawProjectiles() {
+  projectiles.forEach(p => {
+    if (p.type === 'fire') {
+      ctx.fillStyle = "#ff3d00";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffeb3b";
+      ctx.beginPath();
+      ctx.arc(p.x - p.vx * 0.5, p.y, p.radius * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.type === 'fan') {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(Date.now() / 60);
+      ctx.fillStyle = "#ff4081";
+      ctx.fillRect(-10, -4, 20, 8);
+      ctx.fillStyle = "#ffd700";
+      ctx.fillRect(-4, -10, 8, 20);
+      ctx.restore();
+    }
+  });
+}
+
+function drawHUD() {
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 15px 'Courier New'";
+  ctx.textAlign = "left";
+  ctx.fillText(`SCORE: ${score.toString().padStart(6, '0')}`, 30, 26);
+  ctx.textAlign = "right";
+  ctx.fillText(BOSS_DATA[currentStage].name, 610, 26);
+
+  ctx.fillStyle = "#aaa";
+  ctx.font = "12px 'Courier New'";
+  ctx.textAlign = "left";
+  ctx.fillText("OOLONG", 50, 48);
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(115, 36, 160, 14);
+  ctx.fillStyle = player.hp > 30 ? "#22c55e" : "#ef4444";
+  ctx.fillRect(115, 36, Math.max(0, (player.hp / player.maxHp) * 160), 14);
+  ctx.strokeStyle = "#fff";
+  ctx.strokeRect(115, 36, 160, 14);
+
+  ctx.fillStyle = "#aaa";
+  ctx.textAlign = "right";
+  ctx.fillText("ENEMY", 525, 48);
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(345, 36, 160, 14);
+  ctx.fillStyle = boss.hp > 30 ? "#ec4899" : "#ef4444";
+  let bHpW = Math.max(0, (boss.hp / boss.maxHp) * 160);
+  ctx.fillRect(505 - bHpW, 36, bHpW, 14);
+  ctx.strokeStyle = "#fff";
+  ctx.strokeRect(345, 36, 160, 14);
+
+  ctx.fillStyle = "#ffd700";
+  ctx.font = "italic bold 18px 'Courier New'";
+  ctx.textAlign = "center";
+  ctx.fillText("VS", 310, 48);
+}
+
+function gameLoop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawDojo();
+
+  if (gameState === 'INTRO') {
+    stateTimer--;
+    updatePlayer();
+    const bData = BOSS_DATA[currentStage];
+
+    ctx.fillStyle = "rgba(0,0,0,0.75)";
+    ctx.fillRect(80, 120, 480, 120);
+    ctx.strokeStyle = "#ffd700";
+    ctx.strokeRect(80, 120, 480, 120);
+
+    ctx.fillStyle = "#ffeb3b";
+    ctx.font = "bold 22px 'Courier New'";
+    ctx.textAlign = "center";
+    ctx.fillText(bData.title, 320, 160);
+
+    ctx.fillStyle = "#eee";
+    ctx.font = "14px 'Courier New'";
+    ctx.fillText(bData.desc, 320, 195);
+    ctx.fillText("準備... FIGHT!", 320, 225);
+
+    if (stateTimer <= 0) gameState = 'FIGHT';
+  } else if (gameState === 'FIGHT') {
+    updatePlayer();
+    updateBoss();
+    updateProjectiles();
+
+    checkHit(player, boss);
+    checkHit(boss, player);
+
+    if (boss.hp <= 0) {
+      playSound('win');
+      score += (currentStage + 1) * 3000;
+      gameState = 'STAGE_CLEAR';
+      stateTimer = 120;
+    } else if (player.hp <= 0) {
+      gameState = 'GAME_OVER';
+    }
+  } else if (gameState === 'STAGE_CLEAR') {
+    stateTimer--;
+    player.action = 'jump';
+    if (player.y > 220) player.vy = -6;
+    player.y += player.vy;
+    player.vy += 0.5;
+
+    ctx.fillStyle = "#ffd700";
+    ctx.font = "bold 28px 'Courier New'";
+    ctx.textAlign = "center";
+    ctx.fillText("STAGE CLEAR!!", 320, 180);
+
+    if (stateTimer <= 0) {
+      if (currentStage + 1 < BOSS_DATA.length) loadStage(currentStage + 1);
+      else gameState = 'VICTORY_ALL';
+    }
+  } else if (gameState === 'GAME_OVER') {
+    ctx.fillStyle = "rgba(0,0,0,0.7)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#ef4444";
+    ctx.font = "bold 36px 'Courier New'";
+    ctx.textAlign = "center";
+    ctx.fillText("GAME OVER", 320, 180);
+    ctx.fillStyle = "#fff";
+    ctx.font = "15px 'Courier New'";
+    ctx.fillText("按 [ SPACE 空白鍵 ] 重新挑戰", 320, 220);
+
+    if (keys['Space']) {
+      score = 0;
+      loadStage(0);
+    }
+  } else if (gameState === 'VICTORY_ALL') {
+    ctx.fillStyle = "rgba(0,0,0,0.75)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#ffd700";
+    ctx.font = "bold 30px 'Courier New'";
+    ctx.textAlign = "center";
+    ctx.fillText("★ 一代功夫宗師誕生！★", 320, 160);
+    ctx.fillStyle = "#fff";
+    ctx.font = "18px 'Courier New'";
+    ctx.fillText(`最終得分: ${score}`, 320, 205);
+    ctx.fillText("你擊敗了所有怪異武術奇才！", 320, 235);
+    ctx.fillText("按 [ SPACE 空白鍵 ] 再次歷練", 320, 275);
+
+    if (keys['Space']) {
+      score = 0;
+      loadStage(0);
+    }
+  }
+
+  const bData = BOSS_DATA[currentStage];
+  drawFighter(player, "#ffffff", "#fed7aa");
+  drawFighter(boss, bData.color, bData.skin);
+  drawProjectiles();
+  drawHUD();
+
+  requestAnimationFrame(gameLoop);
+}
+
+loadStage(0);
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
