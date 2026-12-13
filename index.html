@@ -1,6 +1,67 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
+    <script>
+    /* 60Hz 固定節拍：讓高更新率螢幕上的遊戲速度與 60Hz 一致 */
+(function(){
+const STEP = 1000 / 60;
+const w = typeof window !== 'undefined' ? window : undefined;
+
+if (w && !w.__fixedRaf60 && typeof w.requestAnimationFrame === 'function') {
+  w.__fixedRaf60 = true;
+  const nativeRaf = w.requestAnimationFrame.bind(w);
+  let pending = new Map();
+  let nextId = 1;
+  let scheduled = false;
+  let acc = 0;
+  let last = -1;
+
+  const schedule = () => {
+    if (!scheduled) {
+      scheduled = true;
+      nativeRaf(tick);
+    }
+  };
+
+  function tick(t) {
+    scheduled = false;
+    if (last < 0) last = t - STEP;
+    acc = Math.min(acc + (t - last), STEP * 3);
+    last = t;
+    // 容許 10% 誤差，避免 60Hz 螢幕因計時抖動而掉幀
+    if (acc < STEP * 0.9) {
+      if (pending.size) schedule();
+      return;
+    }
+    acc = Math.max(0, acc - STEP);
+    const run = pending;
+    pending = new Map();
+    run.forEach((cb) => {
+      try {
+        cb(t);
+      } catch (e) {
+        setTimeout(() => {
+          throw e;
+        });
+      }
+    });
+    if (pending.size) schedule();
+  }
+
+  w.requestAnimationFrame = (cb) => {
+    const id = nextId++;
+    pending.set(id, cb);
+    schedule();
+    return id;
+  };
+  w.cancelAnimationFrame = (id) => {
+    pending.delete(id);
+  };
+}
+
+
+})();
+    </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>龍門擂臺：三段格鬥</title>
