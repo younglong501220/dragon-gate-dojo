@@ -1,8 +1,5 @@
 {
-  "name": "功夫 Yie Ar Kung-Fu (1985 Tribute)",
-  "description": "致敬 1985 年 Konami 經典格鬥始祖《功夫》（Yie Ar Kung-Fu）的街機動作遊戲，重現上中下三段判定、經典對手與 8-bit 打擊音效。",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "name": "龍門擂臺：三段格鬥",
+  "description": "原創街機格鬥遊戲：上中下三段判定、三位各具特色的擂臺對手與 8-bit 打擊音效。",
+  "requestFramePermissions": []
 }

@@ -35,7 +35,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
   const [score, setScore] = useState<number>(0);
   const [highScore, setHighScore] = useState<number>(() => {
-    const saved = localStorage.getItem('yie_ar_kungfu_highscore');
+    const saved = (localStorage.getItem('dragon_gate_dojo_highscore') ?? localStorage.getItem('yie_ar_kungfu_highscore'));
     return saved ? parseInt(saved, 10) : 5000;
   });
   const [gameState, setGameState] = useState<GameState>('INTRO');
@@ -626,7 +626,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           if (scoreRef.current > highScoreRef.current) {
             highScoreRef.current = scoreRef.current;
             setHighScore(scoreRef.current);
-            localStorage.setItem('yie_ar_kungfu_highscore', scoreRef.current.toString());
+            localStorage.setItem('dragon_gate_dojo_highscore', scoreRef.current.toString());
           }
         }
       } else if (gameStateRef.current === 'STAGE_CLEAR') {
@@ -655,7 +655,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             if (scoreRef.current > highScoreRef.current) {
               highScoreRef.current = scoreRef.current;
               setHighScore(scoreRef.current);
-              localStorage.setItem('yie_ar_kungfu_highscore', scoreRef.current.toString());
+              localStorage.setItem('dragon_gate_dojo_highscore', scoreRef.current.toString());
             }
           }
         }
@@ -687,7 +687,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         ctx.textAlign = 'center';
         ctx.shadowColor = '#b45309';
         ctx.shadowBlur = 10;
-        ctx.fillText('★ 一代功夫宗師誕生！★', 320, 145);
+        ctx.fillText('★ 龍門擂臺新霸主誕生！★', 320, 145);
         ctx.shadowBlur = 0;
 
         ctx.fillStyle = '#ffffff';

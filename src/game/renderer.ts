@@ -32,7 +32,7 @@ export function drawDojo(ctx: CanvasRenderingContext2D) {
     ctx.stroke();
   }
 
-  // 3. Central Martial Inscription Plaque "功夫"
+  // 3. Central Martial Inscription Plaque "龍門"
   ctx.fillStyle = '#110505';
   ctx.fillRect(256, 48, 128, 48);
   ctx.fillStyle = '#991b1b';
@@ -46,7 +46,7 @@ export function drawDojo(ctx: CanvasRenderingContext2D) {
   ctx.font = "bold 26px 'Courier New', monospace";
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('功 夫', 320, 72);
+  ctx.fillText('龍 門', 320, 72);
 
   // 4. Heavy Red Pillars
   const drawPillar = (x: number) => {
@@ -177,12 +177,12 @@ export function drawFighter(
     // Chen (tall massive frame)
     ctx.fillRect(-20, 16, 40, 44);
   } else {
-    // Standard athletic frame (Oolong & Lang)
+    // Standard athletic frame (Tiger & Lang)
     ctx.fillRect(-17, 20, 34, 38);
   }
 
   // Belt / Sash
-  ctx.fillStyle = isPlayer ? '#dc2626' : '#ffffff';
+  ctx.fillStyle = isPlayer ? '#2563eb' : '#ffffff';
   const beltY = isCrouch ? 44 : 40;
   ctx.fillRect(-19, beltY, 38, 6);
 
@@ -194,10 +194,10 @@ export function drawFighter(
   ctx.arc(0, headY, headRadius, 0, Math.PI * 2);
   ctx.fill();
 
-  // Oolong Headband & Braided Pigtail
+  // Tiger headband & braided pigtail
   if (isPlayer) {
-    // Red headband
-    ctx.fillStyle = '#dc2626';
+    // Blue headband
+    ctx.fillStyle = '#2563eb';
     ctx.fillRect(-10, headY - 10, 20, 5);
     // Black topknot
     ctx.fillStyle = '#0f172a';
@@ -480,11 +480,11 @@ export function drawHUD(
   ctx.fillStyle = '#ffffff';
   ctx.fillText(`STAGE ${bossData.stageNumber}: ${bossData.name}`, CANVAS_WIDTH - 32, 24);
 
-  // 2. Health Bar: Player (OOLONG)
+  // 2. Health Bar: Player (TIGER)
   ctx.fillStyle = '#cbd5e1';
   ctx.font = "bold 13px 'Courier New', monospace";
   ctx.textAlign = 'left';
-  ctx.fillText('1P OOLONG', 32, 46);
+  ctx.fillText('1P TIGER', 32, 46);
 
   // Outer Bar Container
   ctx.fillStyle = '#1e293b';

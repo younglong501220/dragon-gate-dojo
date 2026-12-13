@@ -28,10 +28,10 @@ export const MoveListModal: React.FC<MoveListModalProps> = ({ isOpen, onClose })
             </div>
             <div>
               <h2 className="text-xl font-black tracking-wide text-amber-400">
-                《功夫》秘笈與三段格鬥指南
+                《龍門擂臺》秘笈與三段格鬥指南
               </h2>
               <p className="text-xs text-stone-400">
-                Konami 1985 Yie Ar Kung-Fu Classic Combat Manual
+                Dragon Gate Dojo Combat Manual
               </p>
             </div>
           </div>

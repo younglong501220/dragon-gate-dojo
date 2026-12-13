@@ -1,5 +1,5 @@
 /**
- * Web Audio API based 8-bit synthesizer for authentic Yie Ar Kung-Fu retro soundscape.
+ * Web Audio API based 8-bit synthesizer for retro martial-arts soundscape.
  */
 
 class RetroAudioSystem {
@@ -186,14 +186,14 @@ class RetroAudioSystem {
   }
 
   /**
-   * Authentic Yie Ar Kung-Fu inspired 8-bit chiptune loop
+   * Original 8-bit chiptune loop
    */
   public startBgm() {
     if (this.bgmInterval || !this.isBgmEnabled || this.isMuted) return;
     this.initCtx();
     this.bgmStep = 0;
 
-    // Classic 1985 Konami martial arts motif: D - F - G - A - C - D pentatonic
+    // Original martial arts motif (pentatonic)
     const melody = [
       293.66, 0, 349.23, 392.00, 440.00, 392.00, 349.23, 293.66,
       392.00, 440.00, 523.25, 440.00, 392.00, 349.23, 293.66, 0,

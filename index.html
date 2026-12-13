@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>功夫 Yie Ar Kung-Fu (1985 Tribute)</title>
+<title>龍門擂臺：三段格鬥</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   body {
@@ -73,7 +73,7 @@
   蹲下：<span class="key">S</span> 或 <span class="key">↓</span><br>
   攻擊：<span class="key">J</span> 拳法（上/中/下段）　|　<span class="key">K</span> 踢腿（飛踢/側踢/掃堂腿）<br>
   <span style="color:#fbbf24;">★ 招式組合：跳躍中攻擊 = 上段飛擊 | 站立攻擊 = 中段突刺 | 蹲下攻擊 = 下段掃腿破防！</span><br>
-  <span style="color:#4ade80;">★ 絕技致敬：對手的火球或折扇飛來時，抓準時機出拳腳可直接擊毀 (+200分)！</span>
+  <span style="color:#4ade80;">★ 絕技反擊：對手的火球或折扇飛來時，抓準時機出拳腳可直接擊毀 (+200分)！</span>
 </div>
 
 <script>
@@ -492,7 +492,7 @@ function drawDojo() {
   ctx.fillStyle = "#fef08a";
   ctx.font = "bold 24px 'Courier New'";
   ctx.textAlign = "center";
-  ctx.fillText("功 夫", 320, 80);
+  ctx.fillText("龍 門", 320, 80);
 
   ctx.fillStyle = "#7f1d1d";
   ctx.fillRect(20, 15, 30, 305);
@@ -530,7 +530,7 @@ function drawFighter(f, color, skinColor) {
   if (isCrouch) ctx.fillRect(-17, 30, 34, 28);
   else ctx.fillRect(-17, 20, 34, 38);
 
-  ctx.fillStyle = f.isPlayer ? "#dc2626" : "#ffffff";
+  ctx.fillStyle = f.isPlayer ? "#2563eb" : "#ffffff";
   ctx.fillRect(-18, isCrouch ? 42 : 40, 36, 6);
 
   ctx.fillStyle = skinColor;
@@ -649,7 +649,7 @@ function drawHUD() {
   ctx.fillStyle = "#aaa";
   ctx.font = "12px 'Courier New'";
   ctx.textAlign = "left";
-  ctx.fillText("OOLONG", 50, 48);
+  ctx.fillText("TIGER", 50, 48);
   ctx.fillStyle = "#1e293b";
   ctx.fillRect(115, 36, 160, 14);
   ctx.fillStyle = player.hp > 30 ? "#22c55e" : "#ef4444";
@@ -752,7 +752,7 @@ function gameLoop() {
     ctx.fillStyle = "#ffd700";
     ctx.font = "bold 30px 'Courier New'";
     ctx.textAlign = "center";
-    ctx.fillText("★ 一代功夫宗師誕生！★", 320, 160);
+    ctx.fillText("★ 龍門擂臺新霸主誕生！★", 320, 160);
     ctx.fillStyle = "#fff";
     ctx.font = "18px 'Courier New'";
     ctx.fillText(`最終得分: ${score}`, 320, 205);

@@ -38,13 +38,13 @@ export default function App() {
           </div>
           <div>
             <h1 className="text-lg sm:text-xl font-black text-amber-400 tracking-wider flex items-center gap-2">
-              功夫 Yie Ar Kung-Fu
+              龍門擂臺
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono font-normal">
-                1985 Tribute
+                Retro Dojo
               </span>
             </h1>
             <p className="text-xs text-stone-400">
-              Konami 格鬥始祖致敬版 • 三段判定 • 8-Bit 懷舊音效
+              原創街機格鬥 • 三段判定 • 8-Bit 懷舊音效
             </p>
           </div>
         </div>
